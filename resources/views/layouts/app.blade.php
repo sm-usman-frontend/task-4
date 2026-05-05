@@ -136,6 +136,7 @@
         <div class="container">
             <a class="navbar-brand" href="/courses">Courses</a>
             <a class="navbar-brand" href="/students">Students</a>
+            <a class="navbar-brand" href="/demo/nplusone">N+1 Demo</a>
         </div>
     </nav>
     <main>

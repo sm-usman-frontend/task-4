@@ -7,6 +7,29 @@
         <h2>Courses List</h2>
         <a href="/courses/create" class="btn btn-primary">Add Course</a>
     </div>
+    
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Statistics</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Total Courses:</strong> {{ $totalCourses }}
+                </div>
+                <div class="col-md-6">
+                    <strong>Course with Most Students:</strong> {{ $courseWithMostStudents ? $courseWithMostStudents->name . ' (' . $courseWithMostStudents->students_count . ' students)' : 'N/A' }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead class="table-light">

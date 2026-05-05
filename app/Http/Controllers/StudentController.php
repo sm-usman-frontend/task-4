@@ -16,9 +16,20 @@ class StudentController extends Controller
             ->when($request->course_id, function ($query) use ($request) {
                 $query->where('course_id', $request->course_id);
             })
-            ->get();
+            ->when($request->name, function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->name . '%');
+            })
+            ->when($request->email, function ($query) use ($request) {
+                $query->where('email', 'like', '%' . $request->email . '%');
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('students.index', compact('students', 'courses'));
+        $totalCourses = Course::count();
+        $courseWithMostStudents = Course::withCount('students')->orderByDesc('students_count')->first();
+
+        return view('students.index', compact('students', 'courses', 'totalCourses', 'courseWithMostStudents'));
     }
 
     public function create()
@@ -32,12 +43,12 @@ class StudentController extends Controller
         $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:students,email',
-            'course_id' => 'required'
+            'course_id' => 'required|exists:courses,id'
         ]);
 
         Student::create($request->all());
 
-        return redirect('/students');
+        return redirect('/students')->with('success', 'Student created successfully.');
     }
 
     public function edit($id)
@@ -51,14 +62,14 @@ class StudentController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:students,email,'.$id,
-            'course_id' => 'required'
+            'email' => 'required|email|unique:students,email,' . $id,
+            'course_id' => 'required|exists:courses,id'
         ]);
 
         $student = Student::findOrFail($id);
         $student->update($request->all());
 
-        return redirect('/students');
+        return redirect('/students')->with('success', 'Student updated successfully.');
     }
 
     public function destroy($id)
@@ -66,7 +77,15 @@ class StudentController extends Controller
         $student = Student::findOrFail($id);
         $student->delete();
 
-        return redirect('/students');
+        return redirect('/students')->with('success', 'Student deleted successfully.');
+    }
+
+    public function restore($id)
+    {
+        $student = Student::onlyTrashed()->findOrFail($id);
+        $student->restore();
+
+        return redirect('/students')->with('success', 'Student restored successfully.');
     }
 
     public function enroll(Request $request, $id)
@@ -79,6 +98,6 @@ class StudentController extends Controller
         $student->course_id = $request->course_id;
         $student->save();
 
-        return redirect('/students');
+        return redirect('/students')->with('success', 'Student enrolled in course successfully.');
     }
 }

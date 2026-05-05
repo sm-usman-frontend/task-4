@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\NPlusOneDemoController;
 
 Route::get('/', function () {
 	return redirect('/courses');
@@ -24,3 +25,6 @@ Route::get('/students/{id}/edit', [StudentController::class, 'edit'])->name('stu
 Route::put('/students/{id}', [StudentController::class, 'update'])->name('students.update');
 Route::delete('/students/{id}', [StudentController::class, 'destroy'])->name('students.destroy');
 Route::post('/students/{id}/enroll', [StudentController::class, 'enroll'])->name('students.enroll');
+Route::post('/students/{id}/restore', [StudentController::class, 'restore'])->name('students.restore');
+
+Route::get('/demo/nplusone', [NPlusOneDemoController::class, 'index'])->name('demo.nplusone');

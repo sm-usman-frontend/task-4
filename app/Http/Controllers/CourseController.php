@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\Student;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -10,7 +11,10 @@ class CourseController extends Controller
     public function index()
     {
         $courses = Course::withCount('students')->get();
-        return view('courses.index', compact('courses'));
+        $totalCourses = Course::count();
+        $courseWithMostStudents = Course::withCount('students')->orderByDesc('students_count')->first();
+
+        return view('courses.index', compact('courses', 'totalCourses', 'courseWithMostStudents'));
     }
 
     public function create()
@@ -27,13 +31,15 @@ class CourseController extends Controller
 
         Course::create($request->all());
 
-        return redirect('/courses');
+        return redirect('/courses')->with('success', 'Course created successfully.');
     }
 
     public function show($id)
     {
         $course = Course::with('students')->findOrFail($id);
-        return view('courses.show', compact('course'));
+        $totalStudents = $course->students->count();
+
+        return view('courses.show', compact('course', 'totalStudents'));
     }
 
     public function edit($id)
@@ -52,14 +58,19 @@ class CourseController extends Controller
         $course = Course::findOrFail($id);
         $course->update($request->all());
 
-        return redirect('/courses');
+        return redirect('/courses')->with('success', 'Course updated successfully.');
     }
 
     public function destroy($id)
     {
         $course = Course::findOrFail($id);
+
+        if ($course->students()->count() > 0) {
+            return redirect('/courses')->with('error', 'Cannot delete course. Students are enrolled in this course.');
+        }
+
         $course->delete();
 
-        return redirect('/courses');
+        return redirect('/courses')->with('success', 'Course deleted successfully.');
     }
 }
